@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anatomía Dental - Visor 3D Interactivo</title>
+    <title>Odontología 3D - Molar Superior</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -35,6 +35,7 @@
             box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
             z-index: 10;
             border-right: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
         }
 
         .header {
@@ -67,11 +68,31 @@
             margin-bottom: 30px;
         }
 
+        .component-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #4cc9f0;
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            font-size: 12px;
+        }
+
         .component-item {
             background: rgba(255, 255, 255, 0.05);
             border-radius: 12px;
-            padding: 18px 20px;
-            margin-bottom: 15px;
+            padding: 15px 18px;
+            margin-bottom: 10px;
             cursor: pointer;
             transition: all 0.3s ease;
             border: 1px solid transparent;
@@ -95,22 +116,22 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .component-title {
             font-weight: 600;
-            font-size: 16px;
+            font-size: 15px;
             color: #ffffff;
         }
 
         .component-icon {
             color: #4cc9f0;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .component-desc {
-            font-size: 13px;
+            font-size: 12px;
             color: #b0b0d0;
             line-height: 1.4;
         }
@@ -379,6 +400,29 @@
             font-size: 16px;
         }
 
+        /* Badge para indicar vista actual */
+        .view-badge {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(76, 201, 240, 0.2);
+            color: #4cc9f0;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .view-badge.active {
+            opacity: 1;
+        }
+
         /* Responsive */
         @media (max-width: 1024px) {
             #container {
@@ -401,7 +445,7 @@
     </style>
 </head>
 <body>
-<!-- Modal de hover (se mostrará dinámicamente) -->
+<!-- Modal de hover -->
 <div class="modal-hover" id="hoverModal">
     <div class="modal-header">
         <div class="modal-icon" id="modalIcon">
@@ -414,19 +458,18 @@
     </div>
     <div class="modal-content">
         <p class="modal-description" id="modalDescription">Descripción de la parte dental seleccionada.</p>
-        <ul class="modal-features" id="modalFeatures">
-            <!-- Las características se llenarán dinámicamente -->
-        </ul>
+        <ul class="modal-features" id="modalFeatures"></ul>
     </div>
-    <div class="modal-stats" id="modalStats">
-        <!-- Las estadísticas se llenarán dinámicamente -->
-    </div>
+    <div class="modal-stats" id="modalStats"></div>
 </div>
 
 <!-- Indicador de hover -->
 <div class="hover-indicator" id="hoverIndicator">
     <i class="fas fa-hand-pointer"></i>
 </div>
+
+<!-- Badge de vista actual -->
+<div class="view-badge" id="viewBadge">Vista: Oclusal</div>
 
 <div id="container">
     <!-- Panel de información -->
@@ -435,34 +478,82 @@
             <div class="tooth-icon">
                 <i class="fas fa-tooth"></i>
             </div>
-            <h1>Anatomía Dental 3D</h1>
-            <p>Explora las diferentes partes del diente. Pasa el cursor sobre cualquier parte para ver información detallada.</p>
+            <h1>Molar Superior 3D</h1>
+            <p>Explora todas las caras y raíces de un molar superior primero. Modelo anatómico detallado para estudio odontológico.</p>
         </div>
 
-        <!-- Lista de componentes -->
+        <!-- Lista de componentes organizada por secciones -->
         <div id="components">
-            <div class="component-item" data-part="corona">
-                <div class="component-header">
-                    <span class="component-title">Corona Dental</span>
-                    <span class="component-icon"><i class="fas fa-crown"></i></span>
+            <!-- Sección: Caras del diente -->
+            <div class="component-section">
+                <div class="section-title">
+                    <i class="fas fa-cube"></i>
+                    Caras del Diente
                 </div>
-                <p class="component-desc">Parte visible del diente, cubierta por esmalte.</p>
+                <div class="component-item" data-part="oclusal">
+                    <div class="component-header">
+                        <span class="component-title">Cara Oclusal</span>
+                        <span class="component-icon"><i class="fas fa-chart-area"></i></span>
+                    </div>
+                    <p class="component-desc">Superficie de masticación con cúspides y fosas.</p>
+                </div>
+                <div class="component-item" data-part="vestibular">
+                    <div class="component-header">
+                        <span class="component-title">Cara Vestibular</span>
+                        <span class="component-icon"><i class="fas fa-eye"></i></span>
+                    </div>
+                    <p class="component-desc">Cara externa hacia la mejilla (vestíbulo).</p>
+                </div>
+                <div class="component-item" data-part="palatina">
+                    <div class="component-header">
+                        <span class="component-title">Cara Palatina</span>
+                        <span class="component-icon"><i class="fas fa-language"></i></span>
+                    </div>
+                    <p class="component-desc">Cara interna hacia el paladar.</p>
+                </div>
+                <div class="component-item" data-part="mesial">
+                    <div class="component-header">
+                        <span class="component-title">Cara Mesial</span>
+                        <span class="component-icon"><i class="fas fa-arrow-right"></i></span>
+                    </div>
+                    <p class="component-desc">Cara anterior (hacia la línea media).</p>
+                </div>
+                <div class="component-item" data-part="distal">
+                    <div class="component-header">
+                        <span class="component-title">Cara Distal</span>
+                        <span class="component-icon"><i class="fas fa-arrow-left"></i></span>
+                    </div>
+                    <p class="component-desc">Cara posterior (alejada de la línea media).</p>
+                </div>
             </div>
 
-            <div class="component-item" data-part="cuello">
-                <div class="component-header">
-                    <span class="component-title">Cuello Dental</span>
-                    <span class="component-icon"><i class="fas fa-exchange-alt"></i></span>
+            <!-- Sección: Raíces -->
+            <div class="component-section">
+                <div class="section-title">
+                    <i class="fas fa-root"></i>
+                    Raíces
                 </div>
-                <p class="component-desc">Zona de transición entre corona y raíz.</p>
-            </div>
-
-            <div class="component-item" data-part="raiz">
-                <div class="component-header">
-                    <span class="component-title">Raíz Dental</span>
-                    <span class="component-icon"><i class="fas fa-anchor"></i></span>
+                <div class="component-item" data-part="raiz_mesiovestibular">
+                    <div class="component-header">
+                        <span class="component-title">Raíz Mesiovestibular</span>
+                        <span class="component-icon"><i class="fas fa-anchor"></i></span>
+                    </div>
+                    <p class="component-desc">Raíz anterior hacia la mejilla.</p>
                 </div>
-                <p class="component-desc">Parte que ancla el diente al hueso alveolar.</p>
+                <div class="component-item" data-part="raiz_distovestibular">
+                    <div class="component-header">
+                        <span class="component-title">Raíz Distovestibular</span>
+                        <span class="component-icon"><i class="fas fa-anchor"></i></span>
+                    </div>
+                    <p class="component-desc">Raíz posterior hacia la mejilla.</p>
+                </div>
+                <div class="component-item" data-part="raiz_palatina">
+                    <div class="component-header">
+                        <span class="component-title">Raíz Palatina</span>
+                        <span class="component-icon"><i class="fas fa-anchor"></i></span>
+                    </div>
+                    <p class="component-desc">Raíz hacia el paladar.</p>
+                </div>
             </div>
         </div>
 
@@ -470,9 +561,9 @@
         <div id="infoDisplay">
             <div class="info-title">
                 <i class="fas fa-info-circle"></i>
-                <span id="infoTitle">Información del Diente</span>
+                <span id="infoTitle">Anatomía Dental</span>
             </div>
-            <p class="info-content" id="infoContent">Selecciona una parte del diente para ver información detallada.</p>
+            <p class="info-content" id="infoContent">Selecciona una parte del molar para ver información anatómica detallada.</p>
         </div>
     </div>
 
@@ -491,6 +582,9 @@
             <button class="control-btn" id="toggleWireframe" title="Modo alambre">
                 <i class="fas fa-th"></i>
             </button>
+            <button class="control-btn" id="toggleIsolation" title="Aislar parte">
+                <i class="fas fa-expand"></i>
+            </button>
             <button class="control-btn" id="zoomIn" title="Acercar">
                 <i class="fas fa-search-plus"></i>
             </button>
@@ -506,10 +600,11 @@
                 <span>Controles de Interacción</span>
             </div>
             <ul class="instructions-list">
-                <li><i class="fas fa-mouse"></i> <span>Arrastra para rotar la vista</span></li>
+                <li><i class="fas fa-mouse"></i> <span>Arrastra para rotar la vista 360°</span></li>
                 <li><i class="fas fa-mouse"></i> <span>Rueda del mouse para hacer zoom</span></li>
                 <li><i class="fas fa-hand-pointer"></i> <span>Hover sobre partes para información</span></li>
                 <li><i class="fas fa-mouse-pointer"></i> <span>Click para seleccionar permanentemente</span></li>
+                <li><i class="fas fa-expand"></i> <span>Botón "Aislar" para ver solo una parte</span></li>
             </ul>
         </div>
     </div>
