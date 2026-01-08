@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomía Dental - Visor 3D Interactivo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            overflow: hidden;
+            color: #f0f0f0;
+        }
+
+        #container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Panel de información */
+        #infoPanel {
+            width: 380px;
+            background: rgba(25, 25, 45, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #a0a0c0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .tooth-icon {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #4cc9f0;
+        }
+
+        /* Componentes del diente */
+        #components {
+            margin-bottom: 30px;
+        }
+
+        .component-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .component-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+            border-color: rgba(76, 201, 240, 0.3);
+        }
+
+        .component-item.active {
+            background: rgba(76, 201, 240, 0.15);
+            border-color: #4cc9f0;
+            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.2);
+        }
+
+        .component-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .component-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: #ffffff;
+        }
+
+        .component-icon {
+            color: #4cc9f0;
+            font-size: 14px;
+        }
+
+        .component-desc {
+            font-size: 13px;
+            color: #b0b0d0;
+            line-height: 1.4;
+        }
+
+        /* Información detallada */
+        #infoDisplay {
+            background: rgba(20, 20, 35, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #4cc9f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-title i {
+            font-size: 20px;
+        }
+
+        .info-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #d0d0e0;
+        }
+
+        /* Visor 3D */
+        #viewer3D {
+            flex: 1;
+            position: relative;
+        }
+
+        #canvasContainer {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Controles */
+        #controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(25, 25, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 12px 25px;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 5;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .control-btn:hover {
+            background: rgba(76, 201, 240, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: #4cc9f0;
+            color: #1a1a2e;
+            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.4);
+        }
+
+        /* Instrucciones */
+        #instructions {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(25, 25, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            width: 280px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .instructions-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions-list {
+            list-style: none;
+        }
+
+        .instructions-list li {
+            font-size: 13px;
+            margin-bottom: 10px;
+            color: #b0b0d0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .instructions-list i {
+            color: #4cc9f0;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        /* Modal de información en hover */
+        .modal-hover {
+            position: fixed;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            width: 320px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+            transform: translateY(10px);
+        }
+
+        .modal-hover.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(76, 201, 240, 0.2);
+        }
+
+        .modal-icon {
+            font-size: 24px;
+            color: #4cc9f0;
+            background: rgba(76, 201, 240, 0.1);
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: #4cc9f0;
+            margin-top: 3px;
+        }
+
+        .modal-content {
+            margin-bottom: 20px;
+        }
+
+        .modal-description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #d0d0e0;
+            margin-bottom: 15px;
+        }
+
+        .modal-features {
+            list-style: none;
+        }
+
+        .modal-features li {
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #b0b0d0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-features i {
+            color: #4cc9f0;
+            font-size: 12px;
+        }
+
+        .modal-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4cc9f0;
+            margin-bottom: 3px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #a0a0c0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Indicador de hover */
+        .hover-indicator {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(76, 201, 240, 0.2);
+            border: 2px solid #4cc9f0;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hover-indicator.active {
+            opacity: 1;
+        }
+
+        .hover-indicator i {
+            color: #4cc9f0;
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            #container {
+                flex-direction: column;
+            }
+
+            #infoPanel {
+                width: 100%;
+                height: 40vh;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .modal-hover {
+                width: 280px;
+                right: 20px !important;
+                left: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Modal de hover (se mostrará dinámicamente) -->
+<div class="modal-hover" id="hoverModal">
+    <div class="modal-header">
+        <div class="modal-icon" id="modalIcon">
+            <i class="fas fa-tooth"></i>
+        </div>
+        <div>
+            <div class="modal-title" id="modalTitle">Parte del Diente</div>
+            <div class="modal-subtitle" id="modalSubtitle">Información detallada</div>
+        </div>
+    </div>
+    <div class="modal-content">
+        <p class="modal-description" id="modalDescription">Descripción de la parte dental seleccionada.</p>
+        <ul class="modal-features" id="modalFeatures">
+            <!-- Las características se llenarán dinámicamente -->
+        </ul>
+    </div>
+    <div class="modal-stats" id="modalStats">
+        <!-- Las estadísticas se llenarán dinámicamente -->
+    </div>
+</div>
+
+<!-- Indicador de hover -->
+<div class="hover-indicator" id="hoverIndicator">
+    <i class="fas fa-hand-pointer"></i>
+</div>
+
+<div id="container">
+    <!-- Panel de información -->
+    <div id="infoPanel">
+        <div class="header">
+            <div class="tooth-icon">
+                <i class="fas fa-tooth"></i>
+            </div>
+            <h1>Anatomía Dental 3D</h1>
+            <p>Explora las diferentes partes del diente. Pasa el cursor sobre cualquier parte para ver información detallada.</p>
+        </div>
+
+        <!-- Lista de componentes -->
+        <div id="components">
+            <div class="component-item" data-part="corona">
+                <div class="component-header">
+                    <span class="component-title">Corona Dental</span>
+                    <span class="component-icon"><i class="fas fa-crown"></i></span>
+                </div>
+                <p class="component-desc">Parte visible del diente, cubierta por esmalte.</p>
+            </div>
+
+            <div class="component-item" data-part="cuello">
+                <div class="component-header">
+                    <span class="component-title">Cuello Dental</span>
+                    <span class="component-icon"><i class="fas fa-exchange-alt"></i></span>
+                </div>
+                <p class="component-desc">Zona de transición entre corona y raíz.</p>
+            </div>
+
+            <div class="component-item" data-part="raiz">
+                <div class="component-header">
+                    <span class="component-title">Raíz Dental</span>
+                    <span class="component-icon"><i class="fas fa-anchor"></i></span>
+                </div>
+                <p class="component-desc">Parte que ancla el diente al hueso alveolar.</p>
+            </div>
+        </div>
+
+        <!-- Información detallada -->
+        <div id="infoDisplay">
+            <div class="info-title">
+                <i class="fas fa-info-circle"></i>
+                <span id="infoTitle">Información del Diente</span>
+            </div>
+            <p class="info-content" id="infoContent">Selecciona una parte del diente para ver información detallada.</p>
+        </div>
+    </div>
+
+    <!-- Visor 3D -->
+    <div id="viewer3D">
+        <div id="canvasContainer"></div>
+
+        <!-- Controles 3D -->
+        <div id="controls">
+            <button class="control-btn" id="resetView" title="Vista inicial">
+                <i class="fas fa-home"></i>
+            </button>
+            <button class="control-btn" id="toggleRotation" title="Rotación automática">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="control-btn" id="toggleWireframe" title="Modo alambre">
+                <i class="fas fa-th"></i>
+            </button>
+            <button class="control-btn" id="zoomIn" title="Acercar">
+                <i class="fas fa-search-plus"></i>
+            </button>
+            <button class="control-btn" id="zoomOut" title="Alejar">
+                <i class="fas fa-search-minus"></i>
+            </button>
+        </div>
+
+        <!-- Instrucciones -->
+        <div id="instructions">
+            <div class="instructions-title">
+                <i class="fas fa-mouse-pointer"></i>
+                <span>Controles de Interacción</span>
+            </div>
+            <ul class="instructions-list">
+                <li><i class="fas fa-mouse"></i> <span>Arrastra para rotar la vista</span></li>
+                <li><i class="fas fa-mouse"></i> <span>Rueda del mouse para hacer zoom</span></li>
+                <li><i class="fas fa-hand-pointer"></i> <span>Hover sobre partes para información</span></li>
+                <li><i class="fas fa-mouse-pointer"></i> <span>Click para seleccionar permanentemente</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
